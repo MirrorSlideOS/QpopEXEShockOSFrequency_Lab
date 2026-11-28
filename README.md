@@ -5,6 +5,8 @@ QPOP.EXE · Frequency Console v1.1 (Audio Enabled) is a self-contained page from
 
 Live console: https://mirrorslideos.github.io/QpopEXEShockOSFrequency_Lab/
 
+GitHub Pages publishes this site from the `main` branch root.
+
 ## How to use
 
 Open `index.html` in a browser, or use the live page above.
