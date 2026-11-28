@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QPOP.EXE · Frequency Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #070b14;
+  --panel: #0f1626;
+  --accent: #00f0ff;
+  --accent2: #7b5cff;
+  --text: #e8f4ff;
+  --muted: #8aa0c0;
+  --warn: #ff6b6b;
+  --ok: #00ff9d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #12203a 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  padding: 20px;
+}
+.container { max-width: 980px; margin: 0 auto; }
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+h1 {
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid #1e2a44;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.freq-display {
+  text-align: center;
+  margin: 10px 0 20px;
+}
+.freq-value {
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.freq-unit { font-size: 1.2rem; color: var(--muted); }
+.mode-name {
+  font-size: 1.1rem;
+  color: var(--ok);
+  letter-spacing: 1px;
+  margin-top: 6px;
+}
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.preset-btn, button, .mode-btn {
+  background: #152038;
+  border: 1px solid #2a3a5c;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+.preset-btn:hover, button:hover, .mode-btn:hover { border-color: var(--accent); }
+.preset-btn.active, .mode-btn.active {
+  background: linear-gradient(135deg, #00f0ff22, #7b5cff22);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+input[type="number"], select {
+  background: #0a101c;
+  border: 1px solid #2a3a5c;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 1rem;
+  width: 120px;
+}
+.big-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #000;
+  font-weight: 700;
+  border: none;
+  padding: 12px 28px;
+  font-size: 1rem;
+  border-radius: 10px;
+}
+.big-btn.stop { background: #ff4d4d; color: white; }
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+input[type="range"] { flex: 1; accent-color: var(--accent); }
+canvas {
+  width: 100%;
+  height: 120px;
+  background: #0a101c;
+  border-radius: 10px;
+  display: block;
+  margin-top: 12px;
+}
+.status {
+  text-align: center;
+  min-height: 1.4em;
+  margin: 10px 0;
+  font-size: 0.95rem;
+}
+.status.warn { color: var(--warn); }
+.status.ok { color: var(--ok); }
+.modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+.note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.4;
+}
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>QPOP.EXE · FREQUENCY CONSOLE</h1>
+    <div class="subtitle">SCHUMANN RESONANCE DEVICE · LORE UPDATE 002 · AUDIO ENABLED</div>
+  </header>
+
+  <div class="panel">
+    <div class="freq-display">
+      <div class="freq-value" id="freqValue">7.83</div>
+      <div class="freq-unit">Hz</div>
+      <div class="mode-name" id="modeName">🌍 EARTH SYNC</div>
+    </div>
+
+    <div class="presets" id="presets"></div>
+
+    <div class="controls">
+      <label>Custom: <input type="number" id="customFreq" value="7.83" min="0.1" max="999.99" step="0.01"></label>
+      <select id="waveType">
+        <option value="sine">Sine</option>
+        <option value="square">Square</option>
+        <option value="triangle">Triangle</option>
+        <option value="sawtooth">Sawtooth</option>
+      </select>
+      <button class="big-btn" id="playBtn">▶ PLAY TONE</button>
+      <button class="big-btn stop" id="stopBtn" style="display:none">■ STOP</button>
+    </div>
+
+    <div class="slider-row">
+      <span>Volume</span>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="0.3">
+      <span id="volLabel">30%</span>
+    </div>
+
+    <div class="checkbox-row">
+      <label><input type="checkbox" id="modulate"> Audible modulation mode (for sub-20 Hz tones — pulses a carrier so you can hear the rate)</label>
+    </div>
+
+    <div class="status" id="status">Ready. Click PLAY to generate the frequency through your speakers.</div>
+
+    <canvas id="waveCanvas"></canvas>
+  </div>
+
+  <div class="panel">
+    <div style="text-align:center; margin-bottom:8px; color:var(--muted); font-size:0.85rem;">QPOP FICTIONAL FILTER LEVEL</div>
+    <div class="modes">
+      <button class="mode-btn active" data-mode="personal">Personal Bubble</button>
+      <button class="mode-btn" data-mode="room">Room Field</button>
+      <button class="mode-btn" data-mode="house">Whole-House Resonance</button>
+    </div>
+    <div class="checkbox-row">
+      <label><input type="checkbox" id="filterOn" checked> Activate fictional frequency filter (visual smoothing)</label>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Real-world note:</strong> This is a fictional QPOP visual + audio simulator.<br>
+    Frequencies below ~20 Hz are infrasonic and usually inaudible to humans (you may feel speaker vibration on capable systems).<br>
+    Commercial Schumann generators exist, but this program does not transmit electromagnetic fields or alter brain states.<br>
+    Use headphones or speakers at safe volumes. Enjoy the lore.
+  </div>
+</div>
+
+<script>
+const presets = [
+  { freq: 7.83, name: "🌍 EARTH SYNC", desc: "Grounding-field visual effects" },
+  { freq: 14.3, name: "👁️ FOCUS LINK", desc: "Precision interfaces" },
+  { freq: 20.8, name: "⚡ ENERGY FLOW", desc: "Accelerated particle animations" },
+  { freq: 27.3, name: "⏱️ MOTION SYNC", desc: "Moving holographic structures" },
+  { freq: 33.8, name: "💎 CRYSTAL FIELD", desc: "Crystal Palace projections" },
+  { freq: 0.5, name: "🌙 DEEP SLEEP", desc: "Deep Sleep Chamber" },
+  { freq: 2, name: "💭 DREAM GATEWAY", desc: "Dream Gateway" },
+  { freq: 4, name: "📺 BRAIN TV", desc: "Brain TV Activation" },
+  { freq: 6, name: "🎭 MEMORY THEATRE", desc: "Memory Theatre" },
+  { freq: 8, name: "👁️‍🗨️ EYE NET", desc: "Eye Net Standby" },
+  { freq: 10, name: "😌 CALM VISION", desc: "Calm Vision" },
+  { freq: 12, name: "🔮 HOLO FOCUS", desc: "Holographic Focus" },
+  { freq: 16, name: "👆 THOUGHT CLICK", desc: "Thought Click" },
+  { freq: 30, name: "⏰ CLOCK-TIME", desc: "Clock-Time Interface" },
+  { freq: 40, name: "🏰 PALACE SYNC", desc: "Crystal Palace Synchronization" },
+  { freq: 60, name: "🏙️ ELECTRIC CITY", desc: "Electric City Mode" },
+  { freq: 100, name: "✨ QUANTUM ANIM", desc: "Quantum Animation" },
+  { freq: 432, name: "🌿 HARMONIC GARDEN", desc: "Harmonic Garden" },
+  { freq: 528, name: "💡 LIGHT BALL", desc: "Light Ball Bloom" }
+];
+
+const presetsDiv = document.getElementById('presets');
+const freqValueEl = document.getElementById('freqValue');
+const modeNameEl = document.getElementById('modeName');
+const customFreq = document.getElementById('customFreq');
+const waveType = document.getElementById('waveType');
+const playBtn = document.getElementById('playBtn');
+const stopBtn = document.getElementById('stopBtn');
+const volumeSlider = document.getElementById('volume');
+const volLabel = document.getElementById('volLabel');
+const statusEl = document.getElementById('status');
+const modulateCheck = document.getElementById('modulate');
+const canvas = document.getElementById('waveCanvas');
+const ctx = canvas.getContext('2d');
+
+let audioCtx, osc, gain, modGain, carrier, analyser;
+let playing = false;
+let currentFreq = 7.83;
+let currentMode = "personal";
+
+function resizeCanvas() {
+  canvas.width = canvas.clientWidth;
+  canvas.height = canvas.clientHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function buildPresets() {
+  presets.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.innerHTML = `<strong>${p.freq} Hz</strong><br>${p.name}`;
+    btn.onclick = () => selectPreset(p);
+    presetsDiv.appendChild(btn);
+  });
+}
+buildPresets();
+
+function selectPreset(p) {
+  currentFreq = p.freq;
+  customFreq.value = p.freq;
+  freqValueEl.textContent = p.freq.toFixed(p.freq < 10 ? 2 : (p.freq % 1 ? 1 : 0));
+  modeNameEl.textContent = p.name;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.preset-btn').classList.add('active');
+  updateStatus();
+  if (playing) restartTone();
+}
+
+customFreq.addEventListener('change', () => {
+  let f = parseFloat(customFreq.value);
+  if (isNaN(f) || f < 0.1) f = 0.1;
+  if (f > 999.99) f = 999.99;
+  customFreq.value = f;
+  currentFreq = f;
+  freqValueEl.textContent = f.toFixed(f < 10 ? 2 : (f % 1 ? 1 : 0));
+  modeNameEl.textContent = "CUSTOM FREQUENCY";
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  updateStatus();
+  if (playing) restartTone();
+});
+
+volumeSlider.addEventListener('input', () => {
+  const v = parseFloat(volumeSlider.value);
+  volLabel.textContent = Math.round(v * 100) + '%';
+  if (gain) gain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.05);
+});
+
+waveType.addEventListener('change', () => { if (playing) restartTone(); });
+modulateCheck.addEventListener('change', () => { if (playing) restartTone(); updateStatus(); });
+
+function updateStatus() {
+  if (currentFreq < 20 && !modulateCheck.checked) {
+    statusEl.className = 'status warn';
+    statusEl.textContent = `Infrasonic (${currentFreq} Hz) — below normal hearing range. Signal is active; you may feel speaker vibration. Enable "Audible modulation" to hear the rate.`;
+  } else if (modulateCheck.checked && currentFreq < 20) {
+    statusEl.className = 'status ok';
+    statusEl.textContent = `Audible modulation active — you should hear a pulsing tone at the ${currentFreq} Hz rate.`;
+  } else {
+    statusEl.className = 'status ok';
+    statusEl.textContent = playing ? `Generating ${currentFreq} Hz ${waveType.value} wave through speakers.` : 'Ready. Click PLAY to generate the frequency through your speakers.';
+  }
+}
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function startTone() {
+  ensureAudio();
+  stopTone(false);
+
+  const vol = parseFloat(volumeSlider.value);
+  gain = audioCtx.createGain();
+  gain.gain.value = vol;
+  gain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  const useMod = modulateCheck.checked && currentFreq < 40;
+
+  if (useMod) {
+    // Amplitude-modulated carrier so the low frequency rate is audible
+    carrier = audioCtx.createOscillator();
+    carrier.type = 'sine';
+    carrier.frequency.value = 200;
+    modGain = audioCtx.createGain();
+    modGain.gain.value = 0.5;
+
+    const lfo = audioCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = currentFreq;
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 0.5;
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(modGain.gain);
+    carrier.connect(modGain);
+    modGain.connect(gain);
+
+    carrier.start();
+    lfo.start();
+    // store for stop
+    osc = { stop: () => { try { carrier.stop(); lfo.stop(); } catch(e){} } };
+  } else {
+    osc = audioCtx.createOscillator();
+    osc.type = waveType.value;
+    osc.frequency.value = currentFreq;
+    osc.connect(gain);
+    osc.start();
+  }
+
+  playing = true;
+  playBtn.style.display = 'none';
+  stopBtn.style.display = 'inline-block';
+  updateStatus();
+  drawWave();
+}
+
+function stopTone(full = true) {
+  if (osc) {
+    try { osc.stop(); } catch(e) {}
+    osc = null;
+  }
+  if (full) {
+    playing = false;
+    playBtn.style.display = 'inline-block';
+    stopBtn.style.display = 'none';
+    updateStatus();
+  }
+}
+
+function restartTone() {
+  if (playing) {
+    stopTone(false);
+    startTone();
+  }
+}
+
+playBtn.onclick = startTone;
+stopBtn.onclick = () => stopTone(true);
+
+// Visual waveform
+const bufferLength = 2048;
+const dataArray = new Uint8Array(bufferLength);
+let animId;
+
+function drawWave() {
+  if (!playing) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+  animId = requestAnimationFrame(drawWave);
+  if (!analyser) return;
+  analyser.getByteTimeDomainData(dataArray);
+
+  ctx.fillStyle = '#0a101c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#00f0ff';
+  ctx.beginPath();
+
+  const slice = canvas.width / bufferLength;
+  let x = 0;
+  for (let i = 0; i < bufferLength; i++) {
+    const v = dataArray[i] / 128.0;
+    const y = v * canvas.height / 2;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+    x += slice;
+  }
+  ctx.stroke();
+}
+
+// Mode buttons (visual only)
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+  };
+});
+
+updateStatus();
+</script>
+</body>
+</html>
